@@ -28,11 +28,11 @@ export function useStatus(): ServicesStatus {
         if (!res.ok) throw new Error('Non-OK response')
         const data = await res.json()
         setStatus({
-          fb_like: data.fb_like ?? 'unknown',
-          fb_comment: data.fb_comment ?? 'unknown',
-          tiktok_like: data.tiktok_like ?? 'unknown',
-          tiktok_comment: data.tiktok_comment ?? 'unknown',
-          tiktok_view: data.tiktok_view ?? 'unknown',
+          fb_like: data.services?.fb_like?.status ?? 'unknown',
+          fb_comment: data.services?.fb_comment?.status ?? 'unknown',
+          tiktok_like: data.services?.tiktok_like?.status ?? 'unknown',
+          tiktok_comment: data.services?.tiktok_comment?.status ?? 'unknown',
+          tiktok_view: data.services?.tiktok_view?.status ?? 'unknown',
         })
       } catch {
         setStatus(defaultStatus)

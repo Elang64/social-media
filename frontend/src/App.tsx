@@ -10,7 +10,7 @@ import TikTokView from './pages/TikTokView'
 
 export default function App() {
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen">
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
         <Routes>

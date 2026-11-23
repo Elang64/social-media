@@ -1,6 +1,12 @@
 import React, { useState } from 'react'
+import { FaEye, FaUsb, FaExclamationTriangle } from 'react-icons/fa'
+import { SiTiktok } from 'react-icons/si'
+import { FiLoader } from 'react-icons/fi'
 
 const API = 'http://localhost:8090/api'
+
+const inputCls = 'bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/60 focus:ring-1 focus:ring-pink-400/30 transition-all'
+const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function TikTokView() {
   const [url, setUrl] = useState('')
@@ -32,71 +38,72 @@ export default function TikTokView() {
 
   return (
     <div className="p-6 max-w-2xl">
-      <div className="bg-orange-50 border border-orange-300 text-orange-800 text-sm px-4 py-3 rounded-lg mb-3 flex items-start gap-2">
-        <span className="text-lg leading-none">⚠️</span>
+      {/* Warning banners */}
+      <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm px-4 py-3 rounded-xl mb-3">
+        <FaUsb className="flex-shrink-0 mt-0.5" />
         <span>Butuh perangkat HP USB terpasang dan ADB aktif</span>
       </div>
-      <div className="bg-yellow-50 border border-yellow-300 text-yellow-800 text-sm px-4 py-3 rounded-lg mb-4 flex items-start gap-2">
-        <span className="text-lg leading-none">⚠️</span>
+      <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm px-4 py-3 rounded-xl mb-5">
+        <FaExclamationTriangle className="flex-shrink-0 mt-0.5" />
         <span>Akun ter-flag — views mungkin tidak terhitung</span>
       </div>
 
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">TikTok Auto-View V2 (USB)</h1>
+      {/* Title */}
+      <div className="flex items-center gap-3 mb-6">
+        <SiTiktok className="text-pink-400 text-2xl" />
+        <h1 className="text-2xl font-bold text-white">TikTok Auto-View V2 (USB)</h1>
+        <FaEye className="text-pink-400/60 text-lg" />
+      </div>
 
-      <section className="bg-white rounded-xl shadow p-5">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">TikTok Video URL <span className="text-red-500">*</span></label>
+            <label className={labelCls}>TikTok Video URL <span className="text-red-400">*</span></label>
             <input
               type="text"
               required
               value={url}
               onChange={e => setUrl(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={`${inputCls} w-full`}
               placeholder="https://www.tiktok.com/@user/video/..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Siklus <span className="text-gray-400 font-normal">(jumlah putaran view)</span>
+            <label className={labelCls}>
+              Siklus <span className="text-white/30 font-normal">(jumlah putaran view)</span>
             </label>
             <input
               type="number"
               min={1}
               value={siklus}
               onChange={e => setSiklus(Number(e.target.value))}
-              className="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={`${inputCls} w-32`}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="flex items-center gap-2 bg-gradient-to-r from-pink-600 to-red-500 hover:from-pink-500 hover:to-red-400 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-pink-500/20 hover:shadow-pink-500/40"
           >
-            {loading && (
-              <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {loading ? `Running ${siklus} siklus...` : `👁️ Run ${siklus} Siklus`}
+            {loading ? <FiLoader className="animate-spin" /> : <FaEye />}
+            {loading ? `Running ${siklus} siklus...` : `Run ${siklus} Siklus`}
           </button>
         </form>
 
         {result && (
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-green-700 mb-1">
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-green-400 mb-1">
               Response — {siklus} siklus diminta
             </p>
-            <pre className="text-xs text-green-800 overflow-auto max-h-48">{result}</pre>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-green-300 font-mono overflow-auto max-h-48">{result}</pre>
           </div>
         )}
         {error && (
-          <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-red-700 mb-1">Error</p>
-            <pre className="text-xs text-red-700 overflow-auto">{error}</pre>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-red-400 mb-1">Error</p>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{error}</pre>
           </div>
         )}
       </section>

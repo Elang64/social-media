@@ -1,8 +1,14 @@
 import React, { useState } from 'react'
+import { FaComment, FaExclamationTriangle } from 'react-icons/fa'
+import { SiTiktok } from 'react-icons/si'
+import { FiLoader } from 'react-icons/fi'
 
 const API = 'http://localhost:8090/api'
 
 type Mood = 'positive' | 'negative' | 'neutral' | 'funny'
+
+const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/60 focus:ring-1 focus:ring-pink-400/30 transition-all'
+const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function TikTokComment() {
   const [url, setUrl] = useState('')
@@ -49,61 +55,67 @@ export default function TikTokComment() {
 
   return (
     <div className="p-6 max-w-2xl">
-      <div className="bg-yellow-50 border border-yellow-300 text-yellow-800 text-sm px-4 py-3 rounded-lg mb-4 flex items-start gap-2">
-        <span className="text-lg leading-none">⚠️</span>
+      {/* Warning banner */}
+      <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm px-4 py-3 rounded-xl mb-4">
+        <FaExclamationTriangle className="flex-shrink-0 mt-0.5" />
         <span>Akun ter-flag — komentar mungkin tidak muncul di TikTok</span>
       </div>
 
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">TikTok Auto-Comment</h1>
+      {/* Title */}
+      <div className="flex items-center gap-3 mb-6">
+        <SiTiktok className="text-pink-400 text-2xl" />
+        <h1 className="text-2xl font-bold text-white">TikTok Auto-Comment</h1>
+        <FaComment className="text-pink-400/60 text-lg" />
+      </div>
 
-      <section className="bg-white rounded-xl shadow p-5">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">TikTok Video URL <span className="text-red-500">*</span></label>
+            <label className={labelCls}>TikTok Video URL <span className="text-red-400">*</span></label>
             <input
               type="text"
               required
               value={url}
               onChange={e => setUrl(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputCls}
               placeholder="https://www.tiktok.com/@user/video/..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Accounts <span className="text-gray-400 font-normal">(comma-separated)</span>
+            <label className={labelCls}>
+              Accounts <span className="text-white/30 font-normal">(comma-separated)</span>
             </label>
             <textarea
               value={accountsText}
               onChange={e => setAccountsText(e.target.value)}
               rows={2}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`${inputCls} resize-none`}
               placeholder="akun1, akun2, akun3"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Mood</label>
+            <label className={labelCls}>Mood</label>
             <select
               value={mood}
               onChange={e => setMood(e.target.value as Mood)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputCls}
             >
-              <option value="positive">Positive</option>
-              <option value="negative">Negative</option>
-              <option value="neutral">Neutral</option>
-              <option value="funny">Funny</option>
+              <option value="positive" className="bg-[#0d1117]">Positive</option>
+              <option value="negative" className="bg-[#0d1117]">Negative</option>
+              <option value="neutral" className="bg-[#0d1117]">Neutral</option>
+              <option value="funny" className="bg-[#0d1117]">Funny</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Context <span className="text-gray-400 font-normal">(optional)</span></label>
+            <label className={labelCls}>Context <span className="text-white/30 font-normal">(optional)</span></label>
             <textarea
               value={context}
               onChange={e => setContext(e.target.value)}
               rows={2}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`${inputCls} resize-none`}
               placeholder="Additional context for AI comment generation..."
             />
           </div>
@@ -114,18 +126,18 @@ export default function TikTokComment() {
               id="per-account"
               checked={perAccountComment}
               onChange={e => setPerAccountComment(e.target.checked)}
-              className="rounded"
+              className="rounded accent-pink-500"
             />
-            <label htmlFor="per-account" className="text-sm text-gray-600">Per-account comment (unique comment per account)</label>
+            <label htmlFor="per-account" className="text-sm text-white/60">Per-account comment (unique comment per account)</label>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Custom Prompt <span className="text-gray-400 font-normal">(optional)</span></label>
+            <label className={labelCls}>Custom Prompt <span className="text-white/30 font-normal">(optional)</span></label>
             <textarea
               value={customPrompt}
               onChange={e => setCustomPrompt(e.target.value)}
               rows={3}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`${inputCls} resize-none`}
               placeholder="Override the default AI prompt..."
             />
           </div>
@@ -133,28 +145,23 @@ export default function TikTokComment() {
           <button
             type="submit"
             disabled={loading}
-            className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="flex items-center gap-2 bg-gradient-to-r from-pink-600 to-red-500 hover:from-pink-500 hover:to-red-400 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-pink-500/20 hover:shadow-pink-500/40"
           >
-            {loading && (
-              <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {loading ? 'Running...' : '🗨️ Run Auto-Comment'}
+            {loading ? <FiLoader className="animate-spin" /> : <FaComment />}
+            {loading ? 'Running...' : 'Run Auto-Comment'}
           </button>
         </form>
 
         {result && (
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-green-700 mb-1">Response</p>
-            <pre className="text-xs text-green-800 overflow-auto max-h-48">{result}</pre>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-green-400 mb-1">Response</p>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-green-300 font-mono overflow-auto max-h-48">{result}</pre>
           </div>
         )}
         {error && (
-          <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-red-700 mb-1">Error</p>
-            <pre className="text-xs text-red-700 overflow-auto">{error}</pre>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-red-400 mb-1">Error</p>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{error}</pre>
           </div>
         )}
       </section>

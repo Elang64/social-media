@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { FaFacebook, FaThumbsUp, FaPlay, FaChartBar, FaSave } from 'react-icons/fa'
+import { FiLoader } from 'react-icons/fi'
 
 const API = 'http://localhost:8090/api'
 
@@ -9,6 +11,9 @@ interface ConfigForm {
   max_delay: number
   headless: boolean
 }
+
+const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/30 transition-all'
+const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function FbLike() {
   const [config, setConfig] = useState<ConfigForm>({
@@ -89,48 +94,55 @@ export default function FbLike() {
 
   return (
     <div className="p-6 max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">FB Auto-Like</h1>
+      {/* Title */}
+      <div className="flex items-center gap-3 mb-6">
+        <FaFacebook className="text-blue-400 text-2xl" />
+        <h1 className="text-2xl font-bold text-white">FB Auto-Like</h1>
+        <FaThumbsUp className="text-blue-400/60 text-lg" />
+      </div>
 
       {/* Config Form */}
-      <section className="bg-white rounded-xl shadow p-5 mb-6">
-        <h2 className="text-lg font-semibold text-gray-700 mb-4">Config</h2>
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+        <h2 className="text-base font-semibold text-white/80 mb-4 flex items-center gap-2">
+          <FaSave className="text-blue-400/70" /> Config
+        </h2>
         <form onSubmit={handleConfigSubmit} className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Target URL</label>
+            <label className={labelCls}>Target URL</label>
             <input
               type="text"
               value={config.target_url}
               onChange={e => setConfig(c => ({ ...c, target_url: e.target.value }))}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputCls}
               placeholder="https://facebook.com/..."
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">Max Likes</label>
+              <label className={labelCls}>Max Likes</label>
               <input
                 type="number"
                 value={config.max_likes}
                 onChange={e => setConfig(c => ({ ...c, max_likes: Number(e.target.value) }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">Min Delay (s)</label>
+              <label className={labelCls}>Min Delay (s)</label>
               <input
                 type="number"
                 value={config.min_delay}
                 onChange={e => setConfig(c => ({ ...c, min_delay: Number(e.target.value) }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">Max Delay (s)</label>
+              <label className={labelCls}>Max Delay (s)</label>
               <input
                 type="number"
                 value={config.max_delay}
                 onChange={e => setConfig(c => ({ ...c, max_delay: Number(e.target.value) }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={inputCls}
               />
             </div>
           </div>
@@ -140,59 +152,66 @@ export default function FbLike() {
               id="headless-like"
               checked={config.headless}
               onChange={e => setConfig(c => ({ ...c, headless: e.target.checked }))}
-              className="rounded"
+              className="rounded accent-blue-500"
             />
-            <label htmlFor="headless-like" className="text-sm text-gray-600">Headless mode</label>
+            <label htmlFor="headless-like" className="text-sm text-white/60">Headless mode</label>
           </div>
           <button
             type="submit"
             disabled={configLoading}
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40"
           >
+            {configLoading ? <FiLoader className="animate-spin" /> : <FaSave />}
             {configLoading ? 'Saving...' : 'Save Config'}
           </button>
         </form>
         {configResult && (
-          <pre className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-800 overflow-auto">{configResult}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-green-300 font-mono overflow-auto">{configResult}</pre>
         )}
         {configError && (
-          <pre className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 overflow-auto">{configError}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{configError}</pre>
         )}
       </section>
 
       {/* Run Bot */}
-      <section className="bg-white rounded-xl shadow p-5 mb-6">
-        <h2 className="text-lg font-semibold text-gray-700 mb-4">Run Bot</h2>
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+        <h2 className="text-base font-semibold text-white/80 mb-4 flex items-center gap-2">
+          <FaPlay className="text-blue-400/70" /> Run Bot
+        </h2>
         <button
           onClick={handleRun}
           disabled={runLoading}
-          className="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40"
         >
-          {runLoading ? 'Running...' : '▶ Run Auto-Like'}
+          {runLoading ? <FiLoader className="animate-spin" /> : <FaPlay />}
+          {runLoading ? 'Running...' : 'Run Auto-Like'}
         </button>
         {runResult && (
-          <pre className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-800 overflow-auto">{runResult}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-green-300 font-mono overflow-auto">{runResult}</pre>
         )}
         {runError && (
-          <pre className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 overflow-auto">{runError}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{runError}</pre>
         )}
       </section>
 
       {/* Results */}
-      <section className="bg-white rounded-xl shadow p-5">
-        <h2 className="text-lg font-semibold text-gray-700 mb-4">Results</h2>
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+        <h2 className="text-base font-semibold text-white/80 mb-4 flex items-center gap-2">
+          <FaChartBar className="text-blue-400/70" /> Results
+        </h2>
         <button
           onClick={handleFetchResults}
           disabled={resultsLoading}
-          className="bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all"
         >
-          {resultsLoading ? 'Fetching...' : '📊 Fetch Results'}
+          {resultsLoading ? <FiLoader className="animate-spin" /> : <FaChartBar />}
+          {resultsLoading ? 'Fetching...' : 'Fetch Results'}
         </button>
         {resultsData && (
-          <pre className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs text-gray-800 overflow-auto max-h-64">{resultsData}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-white/70 font-mono overflow-auto max-h-64">{resultsData}</pre>
         )}
         {resultsError && (
-          <pre className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 overflow-auto">{resultsError}</pre>
+          <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{resultsError}</pre>
         )}
       </section>
     </div>

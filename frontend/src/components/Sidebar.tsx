@@ -1,65 +1,101 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
+import {
+  MdDashboard,
+  MdOutlineAutoAwesome,
+} from 'react-icons/md'
+import {
+  FaFacebook,
+  FaThumbsUp,
+  FaCommentDots,
+  FaHeart,
+  FaComment,
+  FaEye,
+} from 'react-icons/fa'
+import { SiTiktok } from 'react-icons/si'
 
 interface NavItemProps {
   to: string
+  icon: React.ReactNode
   children: React.ReactNode
+  accentClass?: string
 }
 
-function NavItem({ to, children }: NavItemProps) {
+function NavItem({ to, icon, children, accentClass = '' }: NavItemProps) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `block px-4 py-2 rounded-lg text-sm transition-colors ${
+        `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
           isActive
-            ? 'bg-blue-700 text-white font-semibold'
-            : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+            ? `bg-white/10 border border-white/20 text-white ${accentClass} shadow-lg`
+            : 'text-white/50 hover:bg-white/5 hover:text-white/80 border border-transparent'
         }`
       }
     >
-      {children}
+      <span className="text-base flex-shrink-0">{icon}</span>
+      <span>{children}</span>
     </NavLink>
   )
 }
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 min-h-screen bg-gray-900 text-white flex flex-col flex-shrink-0">
-      <div className="px-6 py-5 border-b border-gray-700">
-        <span className="text-lg font-bold tracking-tight">RDA Dashboard</span>
+    <aside className="w-64 min-h-screen bg-white/5 backdrop-blur-xl border-r border-white/10 flex flex-col flex-shrink-0">
+      {/* Logo */}
+      <div className="px-5 py-5 border-b border-white/10">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
+            <MdOutlineAutoAwesome className="text-white text-sm" />
+          </div>
+          <span className="text-base font-bold tracking-tight text-white">RDA Dashboard</span>
+        </div>
       </div>
 
+      {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        <NavItem to="/">
-          <span className="flex items-center gap-2">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-            Dashboard
-          </span>
+        <NavItem to="/" icon={<MdDashboard />}>
+          Dashboard
         </NavItem>
 
-        <div className="pt-3 pb-1">
-          <p className="px-4 text-xs font-semibold uppercase tracking-widest text-gray-500">
-            Facebook
-          </p>
+        {/* Facebook section */}
+        <div className="pt-4 pb-1.5">
+          <div className="flex items-center gap-2 px-4">
+            <FaFacebook className="text-blue-400 text-xs" />
+            <p className="text-xs font-semibold uppercase tracking-widest text-blue-400/70">
+              Facebook
+            </p>
+          </div>
         </div>
-        <NavItem to="/fb/like">👍 Auto-Like</NavItem>
-        <NavItem to="/fb/comment">💬 Auto-Comment</NavItem>
+        <NavItem to="/fb/like" icon={<FaThumbsUp className="text-blue-400" />} accentClass="text-blue-400">
+          Auto-Like
+        </NavItem>
+        <NavItem to="/fb/comment" icon={<FaCommentDots className="text-blue-400" />} accentClass="text-blue-400">
+          Auto-Comment
+        </NavItem>
 
-        <div className="pt-3 pb-1">
-          <p className="px-4 text-xs font-semibold uppercase tracking-widest text-gray-500">
-            TikTok
-          </p>
+        {/* TikTok section */}
+        <div className="pt-4 pb-1.5">
+          <div className="flex items-center gap-2 px-4">
+            <SiTiktok className="text-pink-400 text-xs" />
+            <p className="text-xs font-semibold uppercase tracking-widest text-pink-400/70">
+              TikTok
+            </p>
+          </div>
         </div>
-        <NavItem to="/tiktok/like">❤️ Auto-Like</NavItem>
-        <NavItem to="/tiktok/comment">🗨️ Auto-Comment</NavItem>
-        <NavItem to="/tiktok/view">👁️ Auto-View</NavItem>
+        <NavItem to="/tiktok/like" icon={<FaHeart className="text-pink-400" />} accentClass="text-pink-400">
+          Auto-Like
+        </NavItem>
+        <NavItem to="/tiktok/comment" icon={<FaComment className="text-pink-400" />} accentClass="text-pink-400">
+          Auto-Comment
+        </NavItem>
+        <NavItem to="/tiktok/view" icon={<FaEye className="text-pink-400" />} accentClass="text-pink-400">
+          Auto-View
+        </NavItem>
       </nav>
 
-      <div className="px-6 py-3 border-t border-gray-700 text-xs text-gray-500">
+      {/* Footer */}
+      <div className="px-5 py-3 border-t border-white/10 text-xs text-white/30">
         API: localhost:8090
       </div>
     </aside>

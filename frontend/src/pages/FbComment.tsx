@@ -1,6 +1,11 @@
 import React, { useState } from 'react'
+import { FaFacebook, FaCommentDots, FaRobot, FaPlay } from 'react-icons/fa'
+import { FiLoader } from 'react-icons/fi'
 
 const API = 'http://localhost:8090/api'
+
+const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-blue-400/60 focus:ring-1 focus:ring-blue-400/30 transition-all'
+const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function FbComment() {
   const [postUrl, setPostUrl] = useState('')
@@ -33,36 +38,42 @@ export default function FbComment() {
 
   return (
     <div className="p-6 max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-800 mb-2">FB Auto-Comment</h1>
+      {/* Title */}
+      <div className="flex items-center gap-3 mb-4">
+        <FaFacebook className="text-blue-400 text-2xl" />
+        <h1 className="text-2xl font-bold text-white">FB Auto-Comment</h1>
+        <FaCommentDots className="text-blue-400/60 text-lg" />
+      </div>
 
-      <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-800 text-sm px-4 py-2 rounded-lg mb-6">
-        <span>🤖</span>
+      {/* AI banner */}
+      <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-sm px-4 py-2.5 rounded-xl mb-6">
+        <FaRobot className="flex-shrink-0" />
         <span>AI: Groq primary, Gemini fallback</span>
       </div>
 
-      <section className="bg-white rounded-xl shadow p-5 mb-6">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Post URL <span className="text-red-500">*</span></label>
+            <label className={labelCls}>Post URL <span className="text-red-400">*</span></label>
             <input
               type="text"
               required
               value={postUrl}
               onChange={e => setPostUrl(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputCls}
               placeholder="https://facebook.com/post/..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Mode</label>
+            <label className={labelCls}>Mode</label>
             <select
               value={mode}
               onChange={e => setMode(e.target.value as 'direct' | 'interactive')}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputCls}
             >
-              <option value="direct">Direct</option>
-              <option value="interactive">Interactive</option>
+              <option value="direct" className="bg-[#0d1117]">Direct</option>
+              <option value="interactive" className="bg-[#0d1117]">Interactive</option>
             </select>
           </div>
 
@@ -72,49 +83,44 @@ export default function FbComment() {
               id="headless-comment"
               checked={headless}
               onChange={e => setHeadless(e.target.checked)}
-              className="rounded"
+              className="rounded accent-blue-500"
             />
-            <label htmlFor="headless-comment" className="text-sm text-gray-600">Headless mode</label>
+            <label htmlFor="headless-comment" className="text-sm text-white/60">Headless mode</label>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40"
           >
-            {loading && (
-              <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-              </svg>
-            )}
-            {loading ? 'Running...' : '▶ Run Auto-Comment'}
+            {loading ? <FiLoader className="animate-spin" /> : <FaPlay />}
+            {loading ? 'Running...' : 'Run Auto-Comment'}
           </button>
         </form>
 
         {result && (
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-green-700 mb-1">Response</p>
-            <pre className="text-xs text-green-800 overflow-auto max-h-48">{result}</pre>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-green-400 mb-1">Response</p>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-green-300 font-mono overflow-auto max-h-48">{result}</pre>
           </div>
         )}
         {error && (
-          <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-xs font-semibold text-red-700 mb-1">Error</p>
-            <pre className="text-xs text-red-700 overflow-auto">{error}</pre>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-red-400 mb-1">Error</p>
+            <pre className="bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{error}</pre>
           </div>
         )}
       </section>
 
-      <section className="bg-white rounded-xl shadow p-5">
-        <h2 className="text-lg font-semibold text-gray-700 mb-2">Live Logs (SSE)</h2>
-        <p className="text-sm text-gray-600">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+        <h2 className="text-base font-semibold text-white/80 mb-2">Live Logs (SSE)</h2>
+        <p className="text-sm text-white/50">
           Live logs tersedia via Server-Sent Events di{' '}
           <a
             href="http://localhost:8000/stream-logs"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:underline font-mono text-xs"
+            className="text-blue-400 hover:text-blue-300 hover:underline font-mono text-xs transition-colors"
           >
             http://localhost:8000/stream-logs
           </a>
