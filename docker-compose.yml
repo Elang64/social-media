@@ -1,0 +1,27 @@
+services:
+  dashboard-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dashboard-backend
+    restart: unless-stopped
+    # host network so the backend can reach existing services on localhost
+    # (FB Auto-Like :8081, FB Auto-Comment :8000, TikTok :8083/:8086/:8089)
+    network_mode: host
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  dashboard-frontend:
+    build:
+      # Context is the project root so both frontend/ and nginx.conf are available
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: dashboard-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    # host.docker.internal resolves on Docker Desktop; --add-host covers Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - dashboard-backend
