@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B-1",
+      "file": "frontend/src/hooks/useStatus.ts",
+      "lines": "33-38",
+      "summary": "Wrong JSON path: data.fb_like etc. are always undefined because the backend wraps all service objects under data.services, not at the root.",
+      "consequence": "Every service on the Dashboard shows 'Unknown' permanently; the status-monitoring feature never reflects real service health.",
+      "correction": "Read data.services.fb_like.status (and equivalents for each key). Replace the five `data.<key> ?? 'unknown'` expressions with `data.services.<key>?.status ?? 'unknown'`."
+    }
+  ],
+  "reviewDoc": "c:\\Documents\\.PKL\\Automatic-Sos\\Automatic-SocialMedia\\review.md"
+}
