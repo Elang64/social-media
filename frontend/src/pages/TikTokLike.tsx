@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { FaHeart, FaPlay } from 'react-icons/fa'
 import { SiTiktok } from 'react-icons/si'
 import { FiLoader } from 'react-icons/fi'
+import { useLogs } from '../hooks/useLogs'
+import LogPanel from '../components/LogPanel'
 
 const API = 'http://localhost:8090/api'
 const TIKTOK_BE = 'http://localhost:8083'
@@ -13,6 +15,7 @@ const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2
 const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function TikTokLike() {
+  const lines = useLogs('tiktok_like')
   const [url, setUrl] = useState('')
   const [accountsText, setAccountsText] = useState(ACCOUNTS.join(', '))
   const [loading, setLoading] = useState(false)
@@ -156,6 +159,8 @@ export default function TikTokLike() {
           })}
         </div>
       </section>
+
+      <LogPanel lines={lines} title="TikTok Auto-Like Log" />
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { FaFacebook, FaCommentDots, FaRobot, FaPlay } from 'react-icons/fa'
 import { FiLoader } from 'react-icons/fi'
+import { useSSELogs } from '../hooks/useSSELogs'
+import LogPanel from '../components/LogPanel'
 
 const API = 'http://localhost:8090/api'
 
@@ -8,6 +10,7 @@ const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2
 const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function FbComment() {
+  const { lines, connected, clear } = useSSELogs('http://localhost:8090/api/logs/fb_comment/stream', true)
   const [postUrl, setPostUrl] = useState('')
   const [mode, setMode] = useState<'direct' | 'interactive'>('direct')
   const [headless, setHeadless] = useState(true)
@@ -112,20 +115,7 @@ export default function FbComment() {
         )}
       </section>
 
-      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
-        <h2 className="text-base font-semibold text-white/80 mb-2">Live Logs (SSE)</h2>
-        <p className="text-sm text-white/50">
-          Live logs tersedia via Server-Sent Events di{' '}
-          <a
-            href="http://localhost:8000/stream-logs"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-400 hover:text-blue-300 hover:underline font-mono text-xs transition-colors"
-          >
-            http://localhost:8000/stream-logs
-          </a>
-        </p>
-      </section>
+      <LogPanel lines={lines} connected={connected} onClear={clear} title="FB Auto-Comment Live Log" />
     </div>
   )
 }

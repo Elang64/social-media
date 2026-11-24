@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom'
 import {
   MdDashboard,
   MdOutlineAutoAwesome,
+  MdOutlineTerminal,
 } from 'react-icons/md'
 import {
   FaFacebook,
@@ -56,6 +57,9 @@ export default function Sidebar() {
       <nav className="flex-1 px-3 py-4 space-y-1">
         <NavItem to="/" icon={<MdDashboard />}>
           Dashboard
+        </NavItem>
+        <NavItem to="/logs" icon={<MdOutlineTerminal className="text-purple-400" />} accentClass="text-purple-400">
+          Logs
         </NavItem>
 
         {/* Facebook section */}

@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { FaEye, FaUsb, FaExclamationTriangle } from 'react-icons/fa'
 import { SiTiktok } from 'react-icons/si'
 import { FiLoader } from 'react-icons/fi'
+import { useLogs } from '../hooks/useLogs'
+import LogPanel from '../components/LogPanel'
 
 const API = 'http://localhost:8090/api'
 
@@ -9,6 +11,7 @@ const inputCls = 'bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-s
 const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function TikTokView() {
+  const lines = useLogs('tiktok_view')
   const [url, setUrl] = useState('')
   const [siklus, setSiklus] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -107,6 +110,8 @@ export default function TikTokView() {
           </div>
         )}
       </section>
+
+      <LogPanel lines={lines} title="TikTok Auto-View Log" />
     </div>
   )
 }

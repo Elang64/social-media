@@ -1,12 +1,15 @@
 import asyncio
 import json
 import os
+from collections import deque
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="Unified Social Media Automation Dashboard API")
@@ -27,6 +30,41 @@ FB_COMMENT_URL = "http://localhost:8000"
 TIKTOK_LIKE_URL = "http://localhost:8083"
 TIKTOK_COMMENT_URL = "http://localhost:8086"
 TIKTOK_VIEW_URL = "http://localhost:8089"
+
+# ---------------------------------------------------------------------------
+# In-memory log buffer
+# ---------------------------------------------------------------------------
+MAX_LOG_LINES = 200
+
+_log_buffers: dict = {
+    "fb_like": deque(maxlen=MAX_LOG_LINES),
+    "fb_comment": deque(maxlen=MAX_LOG_LINES),
+    "tiktok_like": deque(maxlen=MAX_LOG_LINES),
+    "tiktok_comment": deque(maxlen=MAX_LOG_LINES),
+    "tiktok_view": deque(maxlen=MAX_LOG_LINES),
+    "dashboard": deque(maxlen=MAX_LOG_LINES),
+}
+
+_dashboard_subscribers: List[asyncio.Queue] = []
+
+_last_status: dict = {}
+
+
+def _ts() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _append_log(service: str, level: str, msg: str):
+    line = f"{_ts()} [{level}] {msg}"
+    if service in _log_buffers:
+        _log_buffers[service].append(line)
+    # always also append to dashboard
+    dash_line = f"{_ts()} [{level}] [{service}] {msg}"
+    _log_buffers["dashboard"].append(dash_line)
+    # broadcast to dashboard SSE subscribers
+    for q in _dashboard_subscribers:
+        q.put_nowait(dash_line)
+
 
 # ---------------------------------------------------------------------------
 # Shared async HTTP client
@@ -85,6 +123,8 @@ async def _ping(url: str) -> str:
 
 @app.get("/api/status")
 async def api_status():
+    global _last_status
+
     fb_like_task = asyncio.create_task(_ping(f"{FB_LIKE_URL}/api/results"))
     fb_comment_task = asyncio.create_task(_ping(f"{FB_COMMENT_URL}/status"))
     tiktok_like_task = asyncio.create_task(_ping(f"{TIKTOK_LIKE_URL}/status"))
@@ -98,6 +138,21 @@ async def api_status():
         tiktok_comment_task,
         tiktok_view_task,
     )
+
+    service_map = {
+        "fb_like": results[0],
+        "fb_comment": results[1],
+        "tiktok_like": results[2],
+        "tiktok_comment": results[3],
+        "tiktok_view": results[4],
+    }
+
+    for svc, new_status in service_map.items():
+        prev = _last_status.get(svc)
+        if prev is not None and prev != new_status:
+            level = "INFO" if new_status == "up" else "WARNING"
+            _append_log(svc, level, f"Service {svc} is now {new_status} (was {prev})")
+        _last_status[svc] = new_status
 
     return {
         "services": {
@@ -115,7 +170,12 @@ async def api_status():
 # ---------------------------------------------------------------------------
 @app.post("/api/fb/like")
 async def fb_like_run(body: Dict[str, Any] = {}):
-    return await proxy_post(f"{FB_LIKE_URL}/api/run", body)
+    result = await proxy_post(f"{FB_LIKE_URL}/api/run", body)
+    if "error" in result:
+        _append_log("fb_like", "ERROR", f"Run failed: {result.get('error')}")
+    else:
+        _append_log("fb_like", "INFO", f"Run triggered: {body}")
+    return result
 
 
 class FbLikeConfig(BaseModel):
@@ -128,7 +188,12 @@ class FbLikeConfig(BaseModel):
 
 @app.post("/api/fb/like/config")
 async def fb_like_config(body: FbLikeConfig):
-    return await proxy_post(f"{FB_LIKE_URL}/api/config", body.dict(exclude_none=True))
+    result = await proxy_post(f"{FB_LIKE_URL}/api/config", body.dict(exclude_none=True))
+    if "error" in result:
+        _append_log("fb_like", "ERROR", f"Config update failed: {result.get('error')}")
+    else:
+        _append_log("fb_like", "INFO", f"Config updated: {body.dict(exclude_none=True)}")
+    return result
 
 
 @app.get("/api/fb/like/accounts")
@@ -152,7 +217,12 @@ class FbCommentBody(BaseModel):
 
 @app.post("/api/fb/comment")
 async def fb_comment_run(body: FbCommentBody):
-    return await proxy_post(f"{FB_COMMENT_URL}/run-autocomment", body.dict(exclude_none=True))
+    result = await proxy_post(f"{FB_COMMENT_URL}/run-autocomment", body.dict(exclude_none=True))
+    if "error" in result:
+        _append_log("fb_comment", "ERROR", f"Run failed: {result.get('error')}")
+    else:
+        _append_log("fb_comment", "INFO", f"Comment run started: url={body.post_url}")
+    return result
 
 
 @app.get("/api/fb/comment/status")
@@ -175,7 +245,12 @@ class TiktokLikeBody(BaseModel):
 
 @app.post("/api/tiktok/like")
 async def tiktok_like(body: TiktokLikeBody):
-    return await proxy_post(f"{TIKTOK_LIKE_URL}/like", body.dict())
+    result = await proxy_post(f"{TIKTOK_LIKE_URL}/like", body.dict())
+    if "error" in result:
+        _append_log("tiktok_like", "ERROR", f"Run failed: {result.get('error')}")
+    else:
+        _append_log("tiktok_like", "INFO", f"Like triggered: url={body.url}")
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -192,7 +267,12 @@ class TiktokCommentBody(BaseModel):
 
 @app.post("/api/tiktok/comment")
 async def tiktok_comment(body: TiktokCommentBody):
-    return await proxy_post(f"{TIKTOK_COMMENT_URL}/comment", body.dict())
+    result = await proxy_post(f"{TIKTOK_COMMENT_URL}/comment", body.dict())
+    if "error" in result:
+        _append_log("tiktok_comment", "ERROR", f"Run failed: {result.get('error')}")
+    else:
+        _append_log("tiktok_comment", "INFO", f"Comment triggered: url={body.url}")
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -205,46 +285,61 @@ class TiktokViewBody(BaseModel):
 
 @app.post("/api/tiktok/view")
 async def tiktok_view(body: TiktokViewBody):
-    return await proxy_post(f"{TIKTOK_VIEW_URL}/view", body.dict())
+    result = await proxy_post(f"{TIKTOK_VIEW_URL}/view", body.dict())
+    if "error" in result:
+        _append_log("tiktok_view", "ERROR", f"Run failed: {result.get('error')}")
+    else:
+        _append_log("tiktok_view", "INFO", f"View triggered: url={body.url}, siklus={body.siklus}")
+    return result
 
 
 # ---------------------------------------------------------------------------
-# GET /api/logs/{service}
+# Log endpoints — specific stream routes MUST come before the {service} wildcard
 # ---------------------------------------------------------------------------
-FB_LIKE_RESULTS_PATH = Path(
-    r"c:\Documents\.PKL\Automatic-Sos\automation-final\autolike\backend\results.json"
-)
+@app.get("/api/logs/fb_comment/stream")
+async def fb_comment_log_stream():
+    """Pass-through SSE proxy for http://localhost:8000/stream-logs"""
+    async def event_gen():
+        client = await get_client()
+        try:
+            async with client.stream("GET", f"{FB_COMMENT_URL}/stream-logs", timeout=None) as resp:
+                async for chunk in resp.aiter_text():
+                    if chunk:
+                        yield chunk
+        except Exception as exc:
+            yield f"data: [ERROR] SSE proxy error: {exc}\n\n"
+    return StreamingResponse(event_gen(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-LOG_SERVICES = {"fb_like", "fb_comment", "tiktok_like", "tiktok_comment", "tiktok_view"}
+
+@app.get("/api/logs/dashboard/stream")
+async def dashboard_log_stream():
+    """SSE stream of dashboard activity log"""
+    queue: asyncio.Queue = asyncio.Queue()
+    _dashboard_subscribers.append(queue)
+
+    async def event_gen():
+        try:
+            # send buffered lines first
+            for line in list(_log_buffers["dashboard"]):
+                yield f"data: {line}\n\n"
+            while True:
+                line = await queue.get()
+                yield f"data: {line}\n\n"
+        finally:
+            _dashboard_subscribers.remove(queue)
+
+    return StreamingResponse(event_gen(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/logs/{service}")
-async def get_logs(service: str):
-    if service not in LOG_SERVICES:
-        return {"service": service, "lines": [], "note": "Unknown service"}
-
-    if service == "fb_like":
-        if FB_LIKE_RESULTS_PATH.exists():
-            try:
-                data = json.loads(FB_LIKE_RESULTS_PATH.read_text(encoding="utf-8"))
-                return {"service": service, "data": data}
-            except Exception as exc:
-                return {"service": service, "lines": [], "note": f"Failed to read results.json: {exc}"}
-        return {"service": service, "lines": [], "note": "No log file found"}
-
-    if service == "fb_comment":
-        return await proxy_get(f"{FB_COMMENT_URL}/results")
-
-    if service == "tiktok_like":
-        return {"service": service, "note": "Check Docker logs for autotiktok-be container"}
-
-    if service == "tiktok_comment":
-        return {"service": service, "note": "Check Docker logs for autocomment-tiktok-be container"}
-
-    if service == "tiktok_view":
-        return {"service": service, "note": "Check Docker logs for views-tiktok-be container"}
-
-    return {"service": service, "lines": [], "note": "No log file found"}
+async def get_logs(service: str, limit: int = 100):
+    valid = {"fb_like", "fb_comment", "tiktok_like", "tiktok_comment", "tiktok_view", "dashboard"}
+    if service not in valid:
+        return {"logs": [], "error": f"Unknown service: {service}"}
+    lines = list(_log_buffers[service])
+    return {"logs": lines[-limit:]}
 
 
 # ---------------------------------------------------------------------------

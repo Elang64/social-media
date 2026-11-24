@@ -7,6 +7,7 @@ import FbComment from './pages/FbComment'
 import TikTokLike from './pages/TikTokLike'
 import TikTokComment from './pages/TikTokComment'
 import TikTokView from './pages/TikTokView'
+import Logs from './pages/Logs'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/tiktok/like" element={<TikTokLike />} />
           <Route path="/tiktok/comment" element={<TikTokComment />} />
           <Route path="/tiktok/view" element={<TikTokView />} />
+          <Route path="/logs" element={<Logs />} />
         </Routes>
       </main>
     </div>

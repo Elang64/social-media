@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { FaFacebook, FaThumbsUp, FaPlay, FaChartBar, FaSave } from 'react-icons/fa'
 import { FiLoader } from 'react-icons/fi'
+import { useLogs } from '../hooks/useLogs'
+import LogPanel from '../components/LogPanel'
 
 const API = 'http://localhost:8090/api'
 
@@ -16,6 +18,7 @@ const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2
 const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function FbLike() {
+  const lines = useLogs('fb_like')
   const [config, setConfig] = useState<ConfigForm>({
     target_url: '',
     max_likes: 10,
@@ -214,6 +217,8 @@ export default function FbLike() {
           <pre className="mt-3 bg-black/30 rounded-xl p-3 text-xs text-red-400 font-mono overflow-auto">{resultsError}</pre>
         )}
       </section>
+
+      <LogPanel lines={lines} title="FB Auto-Like Log" />
     </div>
   )
 }

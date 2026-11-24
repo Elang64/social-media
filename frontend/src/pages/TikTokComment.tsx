@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { FaComment, FaExclamationTriangle } from 'react-icons/fa'
 import { SiTiktok } from 'react-icons/si'
 import { FiLoader } from 'react-icons/fi'
+import { useLogs } from '../hooks/useLogs'
+import LogPanel from '../components/LogPanel'
 
 const API = 'http://localhost:8090/api'
 
@@ -11,6 +13,7 @@ const inputCls = 'w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2
 const labelCls = 'block text-sm font-medium text-white/60 mb-1'
 
 export default function TikTokComment() {
+  const lines = useLogs('tiktok_comment')
   const [url, setUrl] = useState('')
   const [accountsText, setAccountsText] = useState('')
   const [mood, setMood] = useState<Mood>('positive')
@@ -165,6 +168,8 @@ export default function TikTokComment() {
           </div>
         )}
       </section>
+
+      <LogPanel lines={lines} title="TikTok Auto-Comment Log" />
     </div>
   )
 }
