@@ -11,7 +11,7 @@ import Logs from './pages/Logs'
 
 export default function App() {
   return (
-    <div className="flex min-h-screen">
+    <div className="flex h-screen">
       <Sidebar />
       <main className="flex-1 overflow-y-auto">
         <Routes>

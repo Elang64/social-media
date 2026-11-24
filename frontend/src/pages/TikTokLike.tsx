@@ -83,7 +83,7 @@ export default function TikTokLike() {
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="p-6 flex flex-col h-full">
       {/* Title */}
       <div className="flex items-center gap-3 mb-6">
         <SiTiktok className="text-pink-400 text-2xl" />
@@ -91,7 +91,12 @@ export default function TikTokLike() {
         <FaHeart className="text-pink-400/60 text-lg" />
       </div>
 
-      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+      {/* Two-column layout */}
+      <div className="flex gap-5 flex-1 min-h-0">
+      {/* Left: form + browser status */}
+      <div className="flex-1 min-w-0 space-y-5 overflow-y-auto">
+
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={labelCls}>TikTok Video URL <span className="text-red-400">*</span></label>
@@ -160,7 +165,14 @@ export default function TikTokLike() {
         </div>
       </section>
 
-      <LogPanel lines={lines} title="TikTok Auto-Like Log" />
+      </div>{/* end left col */}
+
+      {/* Right: log panel */}
+      <div className="w-96 flex-shrink-0 flex flex-col min-h-0">
+        <LogPanel lines={lines} title="TikTok Auto-Like Log" maxHeight="100%" />
+      </div>
+
+      </div>{/* end two-col */}
     </div>
   )
 }

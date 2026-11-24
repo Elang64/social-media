@@ -29,8 +29,10 @@ export default function LogPanel({
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
   }, [lines])
 
+  const isFullHeight = maxHeight === '100%'
+
   return (
-    <div className="bg-black/30 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
+    <div className={`bg-black/30 backdrop-blur-sm border border-white/10 rounded-2xl p-4 ${isFullHeight ? 'flex flex-col h-full' : ''}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 text-white/80">
@@ -68,8 +70,8 @@ export default function LogPanel({
       {/* Scroll container */}
       <div
         ref={scrollRef}
-        className="overflow-y-auto"
-        style={{ maxHeight }}
+        className="overflow-y-auto flex-1"
+        style={{ maxHeight: maxHeight === '100%' ? undefined : maxHeight }}
       >
         {lines.length === 0 ? (
           <p className="text-white/30 text-xs italic">No logs yet...</p>

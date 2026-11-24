@@ -96,7 +96,7 @@ export default function FbLike() {
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="p-6 flex flex-col h-full">
       {/* Title */}
       <div className="flex items-center gap-3 mb-6">
         <FaFacebook className="text-blue-400 text-2xl" />
@@ -104,8 +104,13 @@ export default function FbLike() {
         <FaThumbsUp className="text-blue-400/60 text-lg" />
       </div>
 
+      {/* Two-column layout */}
+      <div className="flex gap-5 flex-1 min-h-0">
+      {/* Left: forms */}
+      <div className="flex-1 min-w-0 space-y-5 overflow-y-auto">
+
       {/* Config Form */}
-      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <h2 className="text-base font-semibold text-white/80 mb-4 flex items-center gap-2">
           <FaSave className="text-blue-400/70" /> Config
         </h2>
@@ -177,7 +182,7 @@ export default function FbLike() {
       </section>
 
       {/* Run Bot */}
-      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <h2 className="text-base font-semibold text-white/80 mb-4 flex items-center gap-2">
           <FaPlay className="text-blue-400/70" /> Run Bot
         </h2>
@@ -218,7 +223,14 @@ export default function FbLike() {
         )}
       </section>
 
-      <LogPanel lines={lines} title="FB Auto-Like Log" />
+      </div>{/* end left col */}
+
+      {/* Right: log panel */}
+      <div className="w-96 flex-shrink-0 flex flex-col min-h-0">
+        <LogPanel lines={lines} title="FB Auto-Like Log" maxHeight="100%" />
+      </div>
+
+      </div>{/* end two-col */}
     </div>
   )
 }

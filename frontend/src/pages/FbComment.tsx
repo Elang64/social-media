@@ -40,7 +40,7 @@ export default function FbComment() {
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="p-6 flex flex-col h-full">
       {/* Title */}
       <div className="flex items-center gap-3 mb-4">
         <FaFacebook className="text-blue-400 text-2xl" />
@@ -49,12 +49,17 @@ export default function FbComment() {
       </div>
 
       {/* AI banner */}
-      <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-sm px-4 py-2.5 rounded-xl mb-6">
+      <div className="flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-sm px-4 py-2.5 rounded-xl mb-5">
         <FaRobot className="flex-shrink-0" />
         <span>AI: Groq primary, Gemini fallback</span>
       </div>
 
-      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-5">
+      {/* Two-column layout */}
+      <div className="flex gap-5 flex-1 min-h-0">
+      {/* Left: form */}
+      <div className="flex-1 min-w-0 space-y-5 overflow-y-auto">
+
+      <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={labelCls}>Post URL <span className="text-red-400">*</span></label>
@@ -115,7 +120,14 @@ export default function FbComment() {
         )}
       </section>
 
-      <LogPanel lines={lines} connected={connected} onClear={clear} title="FB Auto-Comment Live Log" />
+      </div>{/* end left col */}
+
+      {/* Right: log panel */}
+      <div className="w-96 flex-shrink-0 flex flex-col min-h-0">
+        <LogPanel lines={lines} connected={connected} onClear={clear} title="FB Auto-Comment Live Log" maxHeight="100%" />
+      </div>
+
+      </div>{/* end two-col */}
     </div>
   )
 }

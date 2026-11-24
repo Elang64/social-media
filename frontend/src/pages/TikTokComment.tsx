@@ -57,7 +57,7 @@ export default function TikTokComment() {
   }
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="p-6 flex flex-col h-full">
       {/* Warning banner */}
       <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm px-4 py-3 rounded-xl mb-4">
         <FaExclamationTriangle className="flex-shrink-0 mt-0.5" />
@@ -70,6 +70,11 @@ export default function TikTokComment() {
         <h1 className="text-2xl font-bold text-white">TikTok Auto-Comment</h1>
         <FaComment className="text-pink-400/60 text-lg" />
       </div>
+
+      {/* Two-column layout */}
+      <div className="flex gap-5 flex-1 min-h-0">
+      {/* Left: form */}
+      <div className="flex-1 min-w-0 overflow-y-auto">
 
       <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -169,7 +174,14 @@ export default function TikTokComment() {
         )}
       </section>
 
-      <LogPanel lines={lines} title="TikTok Auto-Comment Log" />
+      </div>{/* end left col */}
+
+      {/* Right: log panel */}
+      <div className="w-96 flex-shrink-0 flex flex-col min-h-0">
+        <LogPanel lines={lines} title="TikTok Auto-Comment Log" maxHeight="100%" />
+      </div>
+
+      </div>{/* end two-col */}
     </div>
   )
 }
