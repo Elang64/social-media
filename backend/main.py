@@ -29,7 +29,7 @@ FB_LIKE_URL = "http://localhost:8081"
 FB_COMMENT_URL = "http://localhost:8000"
 TIKTOK_LIKE_URL = "http://localhost:8083"
 TIKTOK_COMMENT_URL = "http://localhost:8086"
-TIKTOK_VIEW_URL = "http://localhost:8089"
+TIKTOK_VIEW_URL = "http://localhost:8091"  # Host API (view-api.py) — bukan Docker
 
 # ---------------------------------------------------------------------------
 # In-memory log buffer
